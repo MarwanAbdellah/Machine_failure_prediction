@@ -17,8 +17,8 @@
 - Uses the KaggleHub dataset `umerrtx/machine-failure-prediction-using-sensor-data` with nine sensor features.
 
 ### ⚡ 2. SMOTE Data Balancing
-- Applies SMOTE oversampling to remove class imbalance before training.
-- Uses `StandardScaler` to normalize features and an 80/20 train-test split.
+- Splits the data first (64% train, 16% validation, 20% test, stratified), then applies SMOTE to the training set only.
+- Fits `StandardScaler` on the training set and applies it to validation and test.
 
 ### 🔍 3. PyTorch Neural Network
 - Fully connected network built with repeated `Linear → BatchNorm → ReLU → Dropout` blocks.
@@ -30,7 +30,20 @@
 
 ### 🧪 5. MLflow Experiment Tracking
 - Logs parameters, metrics, and models for every trial.
-- The best model is identified based on validation loss.
+- The best model is identified based on validation loss. The test set is used only for the final evaluation.
+
+---
+
+## 📈 Results
+
+Test set of 189 real rows, never oversampled and not used for tuning (seed 42):
+
+| Class | Precision | Recall | F1 | Rows |
+|---|---|---|---|---|
+| No failure (0) | 0.96 | 0.87 | 0.91 | 110 |
+| Failure (1) | 0.84 | 0.95 | 0.89 | 79 |
+
+Accuracy: **90.5%**. Over 10 different random splits, accuracy averaged 91.2% (standard deviation 1.8 points) and failure F1 averaged 0.89.
 
 ---
 
@@ -39,8 +52,8 @@
 ```mermaid
 graph TD
     A[Sensor Data - KaggleHub] --> B[EDA & Visualization]
-    B --> C[SMOTE Oversampling]
-    C --> D[StandardScaler + Train/Test Split]
+    B --> C[Train/Validation/Test Split]
+    C --> D[SMOTE on Training Set + StandardScaler]
     D --> E[PyTorch Neural Network]
     E --> F[Optuna Hyperparameter Tuning]
     F --> G[Best Model Training]
@@ -53,7 +66,7 @@ graph TD
 ## 🛠️ Technology Stack
 
 ### Backend / Core
-- **Programming Language**: Python ≥ 3.11
+- **Programming Language**: Python 3.11 to 3.13
 - **Deep Learning**: PyTorch
 
 ### Data & Processing
@@ -73,8 +86,8 @@ graph TD
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Python**: 3.11 or later
-- **Jupyter**: Jupyter Notebook or VS Code notebook interface
+- **uv**: [install uv](https://docs.astral.sh/uv/getting-started/installation/). It downloads Python 3.11 for you if you don't have it.
+- **Jupyter**: installed with the dependencies, or use the VS Code notebook interface with the `.venv` kernel
 
 ### 1. Repository Setup
 ```bash
@@ -84,12 +97,12 @@ cd Machine_failure_prediction
 
 ### 2. Install Dependencies
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
 
 ### 3. Run the Notebook
 ```bash
-jupyter notebook notebooks/main.ipynb
+uv run jupyter notebook notebooks/main.ipynb
 ```
 
 ---
@@ -99,7 +112,7 @@ jupyter notebook notebooks/main.ipynb
 There are no automated tests in this repository. To verify the pipeline:
 
 - Execute the notebook cells sequentially from data loading and EDA through to evaluation.
-- Confirm the class imbalance is resolved after SMOTE oversampling.
+- Confirm the training set is balanced after SMOTE oversampling.
 - Check that MLflow logs the trials and that the best model produces a valid classification report on the test set.
 
 ---
@@ -110,9 +123,12 @@ There are no automated tests in this repository. To verify the pipeline:
 Machine_failure_prediction/
 ├── notebooks/
 │   └── main.ipynb              # EDA, preprocessing, training, tuning & evaluation
-├── requirements.txt            # Python dependencies
+├── pyproject.toml              # Python dependencies
+├── uv.lock                     # Exact locked versions
+├── .python-version             # Python version uv uses
 ├── .gitattributes
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
