@@ -66,7 +66,7 @@ graph TD
 ## 🛠️ Technology Stack
 
 ### Backend / Core
-- **Programming Language**: Python ≥ 3.11
+- **Programming Language**: Python 3.11 to 3.13
 - **Deep Learning**: PyTorch
 
 ### Data & Processing
@@ -86,8 +86,8 @@ graph TD
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Python**: 3.11 or later
-- **Jupyter**: Jupyter Notebook or VS Code notebook interface
+- **uv**: [install uv](https://docs.astral.sh/uv/getting-started/installation/). It downloads Python 3.11 for you if you don't have it.
+- **Jupyter**: installed with the dependencies, or use the VS Code notebook interface with the `.venv` kernel
 
 ### 1. Repository Setup
 ```bash
@@ -97,12 +97,12 @@ cd Machine_failure_prediction
 
 ### 2. Install Dependencies
 ```bash
-pip install -r requirements.txt
+uv sync
 ```
 
 ### 3. Run the Notebook
 ```bash
-jupyter notebook notebooks/main.ipynb
+uv run jupyter notebook notebooks/main.ipynb
 ```
 
 ---
@@ -123,7 +123,9 @@ There are no automated tests in this repository. To verify the pipeline:
 Machine_failure_prediction/
 ├── notebooks/
 │   └── main.ipynb              # EDA, preprocessing, training, tuning & evaluation
-├── requirements.txt            # Python dependencies
+├── pyproject.toml              # Python dependencies
+├── uv.lock                     # Exact locked versions
+├── .python-version             # Python version uv uses
 ├── .gitattributes
 ├── .gitignore
 ├── LICENSE
